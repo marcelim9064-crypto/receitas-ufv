@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Sabor & Saber | UFV CRP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #4A7C59;
+            --green-light: #6A9B77;
+            --green-dark: #2E5039;
+            --green-faint: #EAF2EC;
+            --blue: #7BAEC4;
+            --blue-light: #D6EAF2;
+            --cream: #F8F6F0;
+            --white: #FFFFFF;
+            --border: #E0DDD5;
+            --text: #1E2A1E;
+            --muted: #6B7462;
+            --red: #C84B3B;
+            --amber: #B86A1A;
+            --amber-faint: #FDF3E7;
+            --shadow-sm: 0 1px 4px rgba(0,0,0,0.07);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.10);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.16);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+        h1,h2,h3,.serif { font-family:'Playfair Display',serif; }
+        button { cursor:pointer; font-family:'Inter',sans-serif; border:none; background:none; touch-action:manipulation; }
+        input,textarea,select { font-family:'Inter',sans-serif; font-size:16px; }
+
+        /* ── HEADER ── */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: calc(var(--safe-top) + 0.9rem) 1.2rem 0.9rem;
+            position: sticky; top:0; z-index:200;
+            box-shadow: var(--shadow-sm);
+        }
+        .header-inner {
+            max-width:1200px; margin:0 auto;
+            display:flex; align-items:center; justify-content:space-between; gap:1rem;
+        }
+        .brand h1 { font-size:clamp(1.3rem,4vw,1.7rem); color:var(--green); line-height:1.1; }
+        .brand h1 em { color:var(--blue); font-style:italic; }
+        .brand p { font-size:0.72rem; color:var(--muted); margin-top:0.2rem; letter-spacing:0.3px; }
+
+        .header-actions { display:flex; gap:0.6rem; align-items:center; }
+
+        /* Admin badge */
+        .admin-badge {
+            display:none; align-items:center; gap:0.35rem;
+            background:var(--amber-faint); color:var(--amber);
+            border:1.5px solid #F0C080; border-radius:50px;
+            padding:0.4rem 0.8rem; font-size:0.78rem; font-weight:700;
+        }
+        .admin-badge.show { display:flex; }
+        .admin-badge svg { width:14px; height:14px; }
+
+        .btn-add {
+            background:var(--green); color:#fff;
+            padding:0.65rem 1.2rem; border-radius:50px;
+            font-size:0.9rem; font-weight:600;
+            display:flex; align-items:center; gap:0.4rem; flex-shrink:0;
+            transition:background var(--transition),transform var(--transition);
+            box-shadow:0 2px 8px rgba(74,124,89,0.3);
+        }
+        .btn-add:hover { background:var(--green-dark); }
+        .btn-add:active { transform:scale(0.96); }
+        .btn-add svg { width:18px; height:18px; }
+        .btn-admin-toggle {
+            width:38px; height:38px; border-radius:50%; flex-shrink:0;
+            display:flex; align-items:center; justify-content:center;
+            border:1.5px solid var(--border); color:var(--muted);
+            transition:all var(--transition);
+        }
+        .btn-admin-toggle:hover { border-color:var(--amber); color:var(--amber); }
+        .btn-admin-toggle.active { background:var(--amber-faint); border-color:var(--amber); color:var(--amber); }
+        .btn-admin-toggle svg { width:18px; height:18px; }
+
+        /* ── SEARCH + FILTERS ── */
+        .search-section { padding:1.6rem 1.2rem 0; max-width:1200px; margin:0 auto; }
+        .search-bar { position:relative; }
+        .search-bar svg { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:var(--muted); width:20px; height:20px; pointer-events:none; }
+        .search-bar input {
+            width:100%; padding:0.9rem 1rem 0.9rem 3rem;
+            border:1.5px solid var(--border); border-radius:50px;
+            background:var(--white); color:var(--text); font-size:1rem;
+            transition:border-color var(--transition),box-shadow var(--transition);
+        }
+        .search-bar input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(123,174,196,0.18); }
+        .search-bar input::placeholder { color:#AAA; }
+        .filter-bar { display:flex; gap:0.5rem; overflow-x:auto; padding:1rem 0 0.2rem; scrollbar-width:none; -ms-overflow-style:none; }
+        .filter-bar::-webkit-scrollbar { display:none; }
+        .chip {
+            padding:0.45rem 1rem; border-radius:50px;
+            font-size:0.82rem; font-weight:600;
+            border:1.5px solid var(--border); background:var(--white); color:var(--muted);
+            white-space:nowrap; transition:all var(--transition); flex-shrink:0;
+        }
+        .chip:hover { border-color:var(--green-light); color:var(--green); }
+        .chip.active { background:var(--green); color:#fff; border-color:var(--green); }
+
+        /* ── GRID ── */
+        .recipes-section { padding:1.2rem 1.2rem 6rem; max-width:1200px; margin:0 auto; }
+        .section-meta { font-size:0.8rem; color:var(--muted); margin-bottom:1rem; }
+        .recipes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr)); gap:1.2rem; }
+
+        /* ── CARD ── */
+        .recipe-card {
+            background:var(--white); border-radius:var(--radius);
+            overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow-sm);
+            display:flex; flex-direction:column;
+            transition:box-shadow var(--transition),transform var(--transition);
+            position:relative;
+        }
+        @media(hover:hover){
+            .recipe-card:hover { box-shadow:var(--shadow-md); transform:translateY(-3px); }
+        }
+        .card-img-wrap { position:relative; }
+        .card-img { width:100%; height:180px; object-fit:cover; display:block; }
+        .card-img-overlay {
+            position:absolute; bottom:0; left:0; right:0;
+            background:linear-gradient(transparent,rgba(0,0,0,0.4));
+            padding:1.5rem 0.8rem 0.6rem; display:flex; gap:0.4rem;
+        }
+        .tag { font-size:0.7rem; font-weight:700; padding:0.25rem 0.6rem; border-radius:50px; display:flex; align-items:center; gap:0.3rem; letter-spacing:0.3px; text-transform:uppercase; }
+        .tag-time { background:rgba(255,255,255,0.92); color:var(--green-dark); }
+        .tag-course { background:var(--blue); color:#fff; }
+
+        /* Card action buttons — top right cluster */
+        .card-actions {
+            position:absolute; top:0.6rem; right:0.6rem;
+            display:flex; gap:0.35rem;
+        }
+        .card-btn {
+            background:rgba(255,255,255,0.93); width:34px; height:34px;
+            border-radius:50%; display:flex; align-items:center; justify-content:center;
+            box-shadow:0 1px 4px rgba(0,0,0,0.15);
+            transition:all var(--transition);
+        }
+        .card-btn svg { width:15px; height:15px; }
+        .card-btn-edit { color:var(--green-dark); }
+        .card-btn-edit:hover { background:var(--green); color:#fff; }
+        .card-btn-del { color:var(--red); }
+        .card-btn-del:hover { background:var(--red); color:#fff; }
+        .card-btn:active { transform:scale(0.9); }
+        @media(hover:hover){
+            .card-actions { opacity:0; }
+            .recipe-card:hover .card-actions { opacity:1; }
+        }
+
+        .card-body { padding:1rem 1.1rem; flex:1; display:flex; flex-direction:column; gap:0.5rem; }
+        .card-title { font-size:1.15rem; line-height:1.3; color:var(--green-dark); }
+        .card-ingredients { font-size:0.83rem; color:var(--muted); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; flex:1; }
+        .card-footer { display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border); padding-top:0.7rem; margin-top:0.3rem; }
+        .card-author { font-size:0.78rem; color:var(--green); font-weight:500; display:flex; align-items:center; gap:0.3rem; }
+        .btn-view { font-size:0.82rem; font-weight:600; color:var(--green); border:1.5px solid var(--green); padding:0.4rem 0.9rem; border-radius:50px; transition:all var(--transition); }
+        .btn-view:hover,.btn-view:active { background:var(--green); color:#fff; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state { grid-column:1/-1; text-align:center; padding:4rem 1rem; color:var(--muted); }
+        .empty-state svg { width:56px; height:56px; color:var(--blue); margin-bottom:1rem; }
+        .empty-state h3 { font-size:1.2rem; margin-bottom:0.4rem; color:var(--green-dark); }
+        .empty-state p { font-size:0.9rem; }
+
+        /* ── FAB ── */
+        .fab {
+            display:none; position:fixed;
+            bottom:calc(1.5rem + var(--safe-bottom)); right:1.5rem;
+            z-index:150; background:var(--green); color:#fff;
+            width:58px; height:58px; border-radius:50%;
+            box-shadow:0 4px 16px rgba(74,124,89,0.45);
+            align-items:center; justify-content:center;
+            transition:transform var(--transition),background var(--transition);
+        }
+        .fab:active { transform:scale(0.93); }
+        .fab svg { width:26px; height:26px; }
+        @media(max-width:640px){
+            .fab { display:flex; }
+            .btn-add .btn-text { display:none; }
+            .btn-add { padding:0.65rem; border-radius:50%; width:40px; height:40px; justify-content:center; }
+        }
+
+        /* ── MODAIS ── */
+        dialog {
+            border:none; padding:0; border-radius:var(--radius);
+            background:var(--cream); box-shadow:var(--shadow-lg);
+            width:min(580px,95vw); max-height:92dvh;
+            overflow-y:auto; overscroll-behavior:contain;
+            -webkit-overflow-scrolling:touch;
+        }
+        dialog::backdrop { background:rgba(20,30,20,0.55); backdrop-filter:blur(3px); }
+        @media(max-width:480px){
+            dialog { width:100vw; max-height:92dvh; border-radius:var(--radius) var(--radius) 0 0; margin:auto auto 0; position:fixed; bottom:0; }
+        }
+        .modal-header {
+            background:var(--green); color:#fff;
+            padding:1.2rem 1.4rem;
+            display:flex; justify-content:space-between; align-items:center;
+            position:sticky; top:0; z-index:10;
+        }
+        .modal-header.amber { background:var(--amber); }
+        .modal-header h2 { color:#fff; font-size:1.4rem; }
+        .btn-close {
+            color:rgba(255,255,255,0.85); width:36px; height:36px;
+            display:flex; align-items:center; justify-content:center;
+            border-radius:50%; transition:all var(--transition);
+        }
+        .btn-close:hover { background:rgba(255,255,255,0.15); color:#fff; }
+        .modal-body { padding:1.4rem; }
+
+        /* ── FORM ── */
+        .form-group { margin-bottom:1.2rem; }
+        .form-group label { display:block; margin-bottom:0.45rem; font-weight:600; color:var(--green-dark); font-size:0.88rem; }
+        .form-control {
+            width:100%; padding:0.8rem 1rem;
+            border:1.5px solid var(--border); border-radius:var(--radius-sm);
+            background:var(--white); font-size:1rem; color:var(--text);
+            transition:border-color var(--transition),box-shadow var(--transition);
+            -webkit-appearance:none; appearance:none;
+        }
+        select.form-control {
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7462' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat:no-repeat; background-position:right 0.8rem center; padding-right:2.5rem;
+        }
+        .form-control:focus { outline:none; border-color:var(--green-light); box-shadow:0 0 0 3px rgba(106,155,119,0.15); }
+        textarea.form-control { min-height:130px; resize:vertical; }
+        .form-row { display:flex; gap:0.8rem; }
+        .form-row .form-group { flex:1; min-width:0; }
+        @media(max-width:400px){ .form-row { flex-direction:column; gap:0; } }
+
+        /* PIN dots */
+        .pin-group { display:flex; gap:0.6rem; justify-content:center; margin:0.8rem 0; }
+        .pin-dot {
+            width:48px; height:56px;
+            border:1.5px solid var(--border); border-radius:var(--radius-sm);
+            background:var(--white); font-size:1.5rem; font-weight:700;
+            text-align:center; color:var(--text);
+            transition:border-color var(--transition);
+        }
+        .pin-dot:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(106,155,119,0.15); }
+        .pin-hint { font-size:0.8rem; color:var(--muted); text-align:center; margin-bottom:0.5rem; }
+        .pin-error { font-size:0.82rem; color:var(--red); text-align:center; margin-top:0.4rem; display:none; }
+        .pin-error.show { display:block; }
+
+        /* Image upload */
+        .upload-zone {
+            border:2px dashed var(--blue); border-radius:var(--radius-sm);
+            padding:1.8rem 1rem; text-align:center;
+            background:var(--white); cursor:pointer;
+            transition:all var(--transition); position:relative;
+        }
+        .upload-zone:hover { border-color:var(--green); background:var(--green-faint); }
+        .upload-zone input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+        .upload-zone svg { width:36px; height:36px; color:var(--blue); margin-bottom:0.6rem; }
+        .upload-zone p { font-size:0.88rem; color:var(--muted); }
+        .upload-zone span { font-size:0.78rem; color:var(--blue); font-weight:600; }
+        .img-preview { display:none; margin-top:0.8rem; position:relative; }
+        .img-preview img { width:100%; max-height:180px; object-fit:cover; border-radius:var(--radius-sm); border:1px solid var(--border); }
+        .img-preview .btn-rm-img { position:absolute; top:0.5rem; right:0.5rem; background:rgba(200,75,59,0.9); color:#fff; width:28px; height:28px; border-radius:50%; font-size:1rem; display:flex; align-items:center; justify-content:center; }
+
+        .modal-footer { display:flex; justify-content:flex-end; gap:0.8rem; margin-top:1.5rem; padding-top:1.2rem; border-top:1px solid var(--border); }
+        @media(max-width:400px){ .modal-footer { flex-direction:column-reverse; } .modal-footer button { width:100%; justify-content:center; } }
+        .btn-cancel { padding:0.8rem 1.4rem; border-radius:var(--radius-sm); font-weight:500; color:var(--muted); border:1.5px solid var(--border); transition:all var(--transition); }
+        .btn-cancel:hover { background:#EEECEA; }
+        .btn-submit { padding:0.8rem 1.6rem; border-radius:var(--radius-sm); font-weight:600; background:var(--green); color:#fff; transition:background var(--transition); display:flex; align-items:center; gap:0.5rem; }
+        .btn-submit:hover { background:var(--green-dark); }
+        .btn-submit:active { transform:scale(0.97); }
+        .btn-submit.amber { background:var(--amber); }
+        .btn-submit.amber:hover { background:#8a4f14; }
+
+        /* ── VIEW MODAL ── */
+        .view-hero { width:100%; height:240px; object-fit:cover; display:block; }
+        @media(max-width:480px){ .view-hero { height:180px; } }
+        .view-body { padding:1.4rem; }
+        .view-title { font-size:1.6rem; color:var(--green-dark); margin-bottom:0.8rem; }
+        .view-chips { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.2rem; }
+        .view-chip { display:flex; align-items:center; gap:0.35rem; font-size:0.82rem; font-weight:600; padding:0.4rem 0.9rem; border-radius:50px; background:var(--green-faint); color:var(--green-dark); }
+        .view-chip svg { width:14px; height:14px; }
+        .view-section-label { font-size:0.72rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--green); margin-bottom:0.7rem; }
+        .view-content-box { white-space:pre-wrap; background:var(--white); padding:1.2rem; border-radius:var(--radius-sm); border-left:4px solid var(--blue); font-size:0.97rem; line-height:1.8; color:var(--text); }
+        .view-actions { display:flex; gap:0.7rem; margin-top:1.2rem; }
+        .btn-view-edit { display:flex; align-items:center; gap:0.4rem; padding:0.7rem 1.2rem; border-radius:var(--radius-sm); font-size:0.88rem; font-weight:600; border:1.5px solid var(--amber); color:var(--amber); transition:all var(--transition); }
+        .btn-view-edit:hover { background:var(--amber); color:#fff; }
+        .btn-view-del { display:flex; align-items:center; gap:0.4rem; padding:0.7rem 1.2rem; border-radius:var(--radius-sm); font-size:0.88rem; font-weight:600; border:1.5px solid var(--red); color:var(--red); transition:all var(--transition); }
+        .btn-view-del:hover { background:var(--red); color:#fff; }
+
+        /* ── CONFIRM OVERLAY ── */
+        #confirm-overlay { display:none; position:fixed; inset:0; background:rgba(20,30,20,0.55); backdrop-filter:blur(3px); z-index:500; align-items:center; justify-content:center; }
+        #confirm-overlay.show { display:flex; }
+        .confirm-box { background:var(--white); padding:1.8rem; border-radius:var(--radius); width:min(360px,90vw); box-shadow:var(--shadow-lg); }
+        .confirm-box h3 { font-size:1.2rem; color:var(--red); margin-bottom:0.6rem; }
+        .confirm-box p { font-size:0.9rem; color:var(--muted); margin-bottom:1.5rem; }
+        .confirm-actions { display:flex; gap:0.8rem; justify-content:flex-end; }
+        .btn-confirm-yes { background:var(--red); color:#fff; padding:0.7rem 1.4rem; border-radius:var(--radius-sm); font-weight:600; font-size:0.9rem; transition:background var(--transition); }
+        .btn-confirm-no { border:1.5px solid var(--border); color:var(--muted); padding:0.7rem 1.4rem; border-radius:var(--radius-sm); font-weight:500; font-size:0.9rem; }
+
+        /* ── TOAST ── */
+        #toast { position:fixed; bottom:calc(1.5rem + var(--safe-bottom)); left:50%; transform:translateX(-50%) translateY(80px); background:var(--green-dark); color:#fff; padding:0.8rem 1.4rem; border-radius:50px; font-size:0.9rem; font-weight:500; z-index:999; transition:transform 0.3s ease,opacity 0.3s ease; opacity:0; white-space:nowrap; box-shadow:0 4px 16px rgba(0,0,0,0.2); pointer-events:none; }
+        #toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+        /* ── INFO NOTE ── */
+        .info-note { background:var(--amber-faint); border:1px solid #F0C080; border-radius:var(--radius-sm); padding:0.8rem 1rem; font-size:0.82rem; color:var(--amber); display:flex; gap:0.5rem; align-items:flex-start; margin-bottom:1.2rem; }
+        .info-note svg { width:16px; height:16px; flex-shrink:0; margin-top:1px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="brand">
+            <h1 class="serif">Sabor <em>&</em> Saber</h1>
+            <p>UFV CRP · Campus Rio Paranaíba · Coord. Marcelo Castro Araujo</p>
+        </div>
+        <div class="header-actions">
+            <div class="admin-badge" id="adminBadge">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Admin
+            </div>
+            <button class="btn-admin-toggle" id="adminToggleBtn" onclick="toggleAdminPanel()" title="Área do administrador" aria-label="Admin">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </button>
+            <button class="btn-add" onclick="openAddModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span class="btn-text">Nova Receita</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="search-section">
+    <div class="search-bar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" placeholder="Buscar receita ou ingrediente..." autocomplete="off" autocorrect="off">
+    </div>
+    <div class="filter-bar" id="filterBar">
+        <button class="chip active" data-filter="Todas">Todas</button>
+        <button class="chip" data-filter="Entrada">Entrada</button>
+        <button class="chip" data-filter="Prato Principal">Prato Principal</button>
+        <button class="chip" data-filter="Sobremesa">Sobremesa</button>
+        <button class="chip" data-filter="Lanche">Lanche</button>
+        <button class="chip" data-filter="Bebida">Bebida</button>
+    </div>
+</div>
+
+<section class="recipes-section">
+    <p class="section-meta" id="sectionMeta"></p>
+    <div class="recipes-grid" id="recipesGrid"></div>
+</section>
+
+<button class="fab" onclick="openAddModal()" aria-label="Adicionar receita">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- ═══ ADD/EDIT MODAL ═══ -->
+<dialog id="add-modal">
+    <div class="modal-header" id="formModalHeader">
+        <h2 class="serif" id="formModalTitle">Nova Receita</h2>
+        <button class="btn-close" onclick="closeAddModal()" aria-label="Fechar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="modal-body">
+        <form id="recipeForm" novalidate>
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label for="title">Nome da Receita *</label>
+                <input type="text" id="title" class="form-control" required placeholder="Ex: Salada Mediterrânea de Quinoa">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="time">Tempo de preparo *</label>
+                    <input type="text" id="time" class="form-control" required placeholder="Ex: 30 min">
+                </div>
+                <div class="form-group">
+                    <label for="course">Categoria *</label>
+                    <select id="course" class="form-control" required>
+                        <option value="" disabled selected>Selecione</option>
+                        <option>Entrada</option>
+                        <option>Prato Principal</option>
+                        <option>Sobremesa</option>
+                        <option>Lanche</option>
+                        <option>Bebida</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="ingredients">Ingredientes e modo de preparo *</label>
+                <textarea id="ingredients" class="form-control" required placeholder="- 1 xícara de quinoa&#10;- 2 tomates picados&#10;&#10;Modo de preparo:&#10;1. Cozinhe a quinoa..."></textarea>
+            </div>
+            <div class="form-group">
+                <label for="author">Seu nome *</label>
+                <input type="text" id="author" class="form-control" required placeholder="Ex: Acadêmico UFV">
+            </div>
+
+            <!-- PIN — só mostra ao criar nova receita -->
+            <div id="pinCreateGroup" class="form-group">
+                <label>PIN de edição (4 dígitos) *</label>
+                <p class="pin-hint">Você vai precisar deste PIN para editar ou excluir sua receita depois.</p>
+                <div class="pin-group">
+                    <input class="pin-dot" id="pin1" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+                    <input class="pin-dot" id="pin2" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+                    <input class="pin-dot" id="pin3" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+                    <input class="pin-dot" id="pin4" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Foto da Receita <span style="font-weight:400;color:var(--muted)">(opcional)</span></label>
+                <div class="upload-zone" id="uploadZone">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <p>Toque para escolher uma foto</p>
+                    <span>JPEG, PNG ou WEBP</span>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+                <div class="img-preview" id="imgPreview">
+                    <img id="imagePreview" src="" alt="Preview">
+                    <button type="button" class="btn-rm-img" onclick="clearImage()" aria-label="Remover foto">×</button>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeAddModal()">Cancelar</button>
+                <button type="submit" class="btn-submit" id="formSubmitBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Salvar Receita
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<!-- ═══ VIEW MODAL ═══ -->
+<dialog id="view-modal"></dialog>
+
+<!-- ═══ PIN VERIFY MODAL ═══ -->
+<dialog id="pin-modal">
+    <div class="modal-header amber">
+        <h2 class="serif" id="pinModalTitle">Confirmar identidade</h2>
+        <button class="btn-close" onclick="closePinModal()" aria-label="Fechar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="info-note">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="pinModalDesc">Digite o PIN que você criou ao adicionar esta receita.</span>
+        </div>
+        <div class="pin-group">
+            <input class="pin-dot" id="vpin1" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+            <input class="pin-dot" id="vpin2" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+            <input class="pin-dot" id="vpin3" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+            <input class="pin-dot" id="vpin4" type="password" inputmode="numeric" maxlength="1" pattern="[0-9]">
+        </div>
+        <p class="pin-error" id="pinError">PIN incorreto. Tente novamente.</p>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closePinModal()">Cancelar</button>
+            <button type="button" class="btn-submit amber" onclick="verifyPin()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Confirmar
+            </button>
+        </div>
+    </div>
+</dialog>
+
+<!-- ═══ ADMIN LOGIN MODAL ═══ -->
+<dialog id="admin-modal">
+    <div class="modal-header amber">
+        <h2 class="serif">Área do Administrador</h2>
+        <button class="btn-close" onclick="closeAdminModal()" aria-label="Fechar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="info-note">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Como administrador você pode editar e excluir qualquer receita sem precisar do PIN do autor.</span>
+        </div>
+        <div id="adminLoginPanel">
+            <div class="form-group">
+                <label for="adminPwd">Senha de administrador</label>
+                <input type="password" id="adminPwd" class="form-control" placeholder="Digite a senha mestra">
+                <p class="pin-error" id="adminError">Senha incorreta.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeAdminModal()">Cancelar</button>
+                <button type="button" class="btn-submit amber" onclick="loginAdmin()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    Entrar
+                </button>
+            </div>
+        </div>
+        <div id="adminLogoutPanel" style="display:none">
+            <p style="font-size:0.9rem;color:var(--text);margin-bottom:1.2rem">Você está logado como <strong>Administrador</strong>. Pode editar e excluir todas as receitas.</p>
+            <div class="modal-footer">
+                <button type="button" class="btn-submit" style="background:var(--red)" onclick="logoutAdmin()">Sair do modo admin</button>
+            </div>
+        </div>
+    </div>
+</dialog>
+
+<!-- ═══ CONFIRM OVERLAY ═══ -->
+<div id="confirm-overlay">
+    <div class="confirm-box">
+        <h3>Excluir receita?</h3>
+        <p>Essa ação não pode ser desfeita.</p>
+        <div class="confirm-actions">
+            <button class="btn-confirm-no" onclick="closeConfirm()">Cancelar</button>
+            <button class="btn-confirm-yes" id="confirmYesBtn">Excluir</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIGURAÇÃO — troque a senha aqui
+// ═══════════════════════════════════════════════════════
+const ADMIN_PASSWORD = "ufvcrp2025"; // ← MUDE ESTA SENHA
+
+// ═══════════════════════════════════════════════════════
+//  DADOS
+// ═══════════════════════════════════════════════════════
+const defaultRecipes = [
+    {
+        id: 1, title: "Bolo Integral de Maçã e Canela",
+        time: "50 min", course: "Lanche",
+        ingredients: "- 3 maçãs com casca picadas\n- 2 xícaras de aveia em flocos finos\n- 3 ovos caipiras\n- 1/2 xícara de óleo de coco\n- 1 colher de sopa de canela\n- 1 colher de sopa de fermento em pó\n\nModo de preparo:\n1. Bata os ovos e o óleo de coco.\n2. Adicione a aveia, a canela e o fermento.\n3. Misture as maçãs picadas.\n4. Asse a 180°C por 40 min.",
+        author: "Nutrição UFV CRP",
+        image: "https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?auto=format&fit=crop&w=600&q=80",
+        pin: null
+    },
+    {
+        id: 2, title: "Salada Ancestral de Grão-de-Bico",
+        time: "15 min", course: "Entrada",
+        ingredients: "- 2 xícaras de grão-de-bico cozido\n- 1 pepino cortado em cubos\n- Tomates cereja partidos ao meio\n- Cebola roxa em fatias finas\n- Folhas de hortelã fresca\n- Suco de 1 limão tahiti\n- Azeite extra virgem e sal marinho\n\nModo de preparo:\n1. Misture todos os ingredientes.\n2. Tempere com azeite, limão e sal.\n3. Sirva gelado.",
+        author: "Prof. Marcelo",
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
+        pin: null
+    },
+    {
+        id: 3, title: "Creme Nutritivo de Abóbora Cabotiá",
+        time: "40 min", course: "Prato Principal",
+        ingredients: "- 1/2 abóbora cabotiá picada\n- 1 cebola média\n- 2 dentes de alho amassados\n- 1 pedaço de gengibre\n- Caldo de legumes caseiro\n- Sementes de abóbora tostadas\n\nModo de preparo:\n1. Refogue cebola, alho e gengibre.\n2. Adicione a abóbora e o caldo.\n3. Cozinhe por 25 min e bata no liquidificador.",
+        author: "Comunidade Acadêmica",
+        image: "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=600&q=80",
+        pin: null
+    }
+];
+
+let recipes       = JSON.parse(localStorage.getItem('ufv_recipes')) || defaultRecipes;
+let base64Image   = "";
+let activeFilter  = "Todas";
+let pendingDeleteId = null;
+let pendingAction = null; // { type: 'edit'|'delete', id }
+let isAdmin       = false;
+
+// ═══════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════
+function getFiltered() {
+    const term = document.getElementById('searchInput').value.toLowerCase().trim();
+    return recipes.filter(r => {
+        const mf = activeFilter === "Todas" || r.course === activeFilter;
+        const ms = !term || r.title.toLowerCase().includes(term) || r.ingredients.toLowerCase().includes(term);
+        return mf && ms;
+    });
+}
+
+function render() {
+    const grid = document.getElementById('recipesGrid');
+    const meta = document.getElementById('sectionMeta');
+    const list = getFiltered();
+    meta.textContent = list.length === 1 ? '1 receita encontrada' : `${list.length} receitas encontradas`;
+
+    if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <h3>Nenhuma receita encontrada</h3>
+            <p>Tente outros termos ou adicione uma nova receita.</p>
+        </div>`;
+        return;
+    }
+
+    grid.innerHTML = '';
+    list.forEach(r => {
+        const img = r.image || 'https://images.unsplash.com/photo-1495195134817-a169936446ce?auto=format&fit=crop&w=600&q=80';
+        const card = document.createElement('article');
+        card.className = 'recipe-card';
+        card.innerHTML = `
+            <div class="card-actions">
+                <button class="card-btn card-btn-edit" onclick="handleEdit(${r.id})" aria-label="Editar">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="card-btn card-btn-del" onclick="handleDelete(${r.id})" aria-label="Excluir">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                </button>
+            </div>
+            <div class="card-img-wrap">
+                <img class="card-img" src="${img}" alt="${r.title}" loading="lazy">
+                <div class="card-img-overlay">
+                    <span class="tag tag-time">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        ${r.time}
+                    </span>
+                    <span class="tag tag-course">${r.course}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h3 class="card-title serif">${r.title}</h3>
+                <p class="card-ingredients">${r.ingredients.replace(/\n/g, ', ')}</p>
+                <div class="card-footer">
+                    <span class="card-author">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        ${r.author}
+                    </span>
+                    <button class="btn-view" onclick="openView(${r.id})">Ver receita</button>
+                </div>
+            </div>`;
+        grid.appendChild(card);
+    });
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILTERS
+// ═══════════════════════════════════════════════════════
+document.getElementById('filterBar').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    render();
+});
+document.getElementById('searchInput').addEventListener('input', render);
+
+// ═══════════════════════════════════════════════════════
+//  ADD / EDIT MODAL
+// ═══════════════════════════════════════════════════════
+function openAddModal() {
+    document.getElementById('editId').value = '';
+    document.getElementById('formModalTitle').textContent = 'Nova Receita';
+    document.getElementById('formModalHeader').className = 'modal-header';
+    document.getElementById('formSubmitBtn').className = 'btn-submit';
+    document.getElementById('formSubmitBtn').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Salvar Receita`;
+    document.getElementById('pinCreateGroup').style.display = '';
+    document.getElementById('author').readOnly = false;
+    document.getElementById('add-modal').showModal();
+    document.body.style.overflow = 'hidden';
+}
+
+function openEditModal(id) {
+    const r = recipes.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('editId').value = id;
+    document.getElementById('title').value = r.title;
+    document.getElementById('time').value = r.time;
+    document.getElementById('course').value = r.course;
+    document.getElementById('ingredients').value = r.ingredients;
+    document.getElementById('author').value = r.author;
+    document.getElementById('author').readOnly = true; // author locked on edit
+    document.getElementById('pinCreateGroup').style.display = 'none';
+    document.getElementById('formModalTitle').textContent = 'Editar Receita';
+    document.getElementById('formModalHeader').className = 'modal-header amber';
+    document.getElementById('formSubmitBtn').className = 'btn-submit amber';
+    document.getElementById('formSubmitBtn').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Salvar Alterações`;
+    // image
+    if (r.image && r.image.startsWith('data:')) {
+        base64Image = r.image;
+        document.getElementById('imagePreview').src = r.image;
+        document.getElementById('uploadZone').style.display = 'none';
+        document.getElementById('imgPreview').style.display = 'block';
+    } else {
+        base64Image = r.image || '';
+        clearImageUI();
+    }
+    // close view modal if open
+    const vm = document.getElementById('view-modal');
+    if (vm.open) { vm.close(); }
+    document.getElementById('add-modal').showModal();
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAddModal() {
+    document.getElementById('add-modal').close();
+    document.getElementById('recipeForm').reset();
+    clearImage();
+    document.getElementById('author').readOnly = false;
+    document.body.style.overflow = '';
+}
+
+document.getElementById('recipeForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const editId = document.getElementById('editId').value;
+    const title       = document.getElementById('title').value.trim();
+    const time        = document.getElementById('time').value.trim();
+    const course      = document.getElementById('course').value;
+    const ingredients = document.getElementById('ingredients').value.trim();
+    const author      = document.getElementById('author').value.trim();
+    if (!title || !time || !course || !ingredients || !author) { toast('Preencha todos os campos obrigatórios.'); return; }
+
+    if (!editId) {
+        // NEW — validate PIN
+        const pin = getPinValue('pin');
+        if (pin.length !== 4 || !/^\d{4}$/.test(pin)) { toast('Digite um PIN de 4 dígitos numéricos.'); return; }
+        const r = {
+            id: Date.now(), title, time, course, ingredients, author, pin,
+            image: base64Image || 'https://images.unsplash.com/photo-1495195134817-a169936446ce?auto=format&fit=crop&w=600&q=80'
+        };
+        recipes.unshift(r);
+        save(); render(); closeAddModal();
+        toast('Receita adicionada! 🎉');
+    } else {
+        // EDIT — save
+        const idx = recipes.findIndex(x => x.id === parseInt(editId));
+        if (idx === -1) return;
+        const existing = recipes[idx];
+        recipes[idx] = {
+            ...existing, title, time, course, ingredients,
+            image: base64Image || existing.image
+        };
+        save(); render(); closeAddModal();
+        toast('Receita atualizada! ✏️');
+    }
+});
+
+// ═══════════════════════════════════════════════════════
+//  IMAGE
+// ═══════════════════════════════════════════════════════
+document.getElementById('imageInput').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+        base64Image = reader.result;
+        document.getElementById('imagePreview').src = base64Image;
+        document.getElementById('uploadZone').style.display = 'none';
+        document.getElementById('imgPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+});
+function clearImage() { base64Image = ""; document.getElementById('imageInput').value = ""; clearImageUI(); }
+function clearImageUI() { document.getElementById('uploadZone').style.display = ''; document.getElementById('imgPreview').style.display = 'none'; }
+
+// ═══════════════════════════════════════════════════════
+//  VIEW MODAL
+// ═══════════════════════════════════════════════════════
+function openView(id) {
+    const r = recipes.find(x => x.id === id);
+    if (!r) return;
+    const img = r.image || 'https://images.unsplash.com/photo-1495195134817-a169936446ce?auto=format&fit=crop&w=600&q=80';
+    const m = document.getElementById('view-modal');
+    m.innerHTML = `
+        <div class="modal-header">
+            <h2 class="serif" style="font-size:1.2rem">Receita Completa</h2>
+            <button class="btn-close" onclick="closeViewModal()" aria-label="Fechar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <img class="view-hero" src="${img}" alt="${r.title}" loading="lazy">
+        <div class="view-body">
+            <h2 class="view-title serif">${r.title}</h2>
+            <div class="view-chips">
+                <span class="view-chip"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${r.author}</span>
+                <span class="view-chip"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${r.time}</span>
+                <span class="view-chip"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>${r.course}</span>
+            </div>
+            <p class="view-section-label">Ingredientes &amp; Preparo</p>
+            <div class="view-content-box">${r.ingredients}</div>
+            <div class="view-actions">
+                <button class="btn-view-edit" onclick="handleEdit(${r.id})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Editar
+                </button>
+                <button class="btn-view-del" onclick="handleDelete(${r.id})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+                    Excluir
+                </button>
+            </div>
+        </div>`;
+    m.showModal();
+    document.body.style.overflow = 'hidden';
+}
+function closeViewModal() {
+    document.getElementById('view-modal').close();
+    document.body.style.overflow = '';
+}
+
+// ═══════════════════════════════════════════════════════
+//  EDIT / DELETE FLOW (with PIN gate)
+// ═══════════════════════════════════════════════════════
+function handleEdit(id) {
+    if (isAdmin) { openEditModal(id); return; }
+    const r = recipes.find(x => x.id === id);
+    if (!r || !r.pin) { openEditModal(id); return; } // no PIN set → allow
+    pendingAction = { type: 'edit', id };
+    openPinModal('Confirmar identidade', 'Digite o PIN que você criou ao adicionar esta receita para editá-la.');
+}
+
+function handleDelete(id) {
+    if (isAdmin) { askDeleteDirect(id); return; }
+    const r = recipes.find(x => x.id === id);
+    if (!r || !r.pin) { askDeleteDirect(id); return; }
+    pendingAction = { type: 'delete', id };
+    openPinModal('Confirmar exclusão', 'Digite o PIN da receita para confirmar que você é o autor.');
+}
+
+function askDeleteDirect(id) {
+    pendingDeleteId = id;
+    document.getElementById('confirm-overlay').classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════
+//  PIN MODAL
+// ═══════════════════════════════════════════════════════
+function openPinModal(title, desc) {
+    document.getElementById('pinModalTitle').textContent = title;
+    document.getElementById('pinModalDesc').textContent = desc;
+    document.getElementById('pinError').classList.remove('show');
+    ['vpin1','vpin2','vpin3','vpin4'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pin-modal').showModal();
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('vpin1').focus(), 100);
+}
+function closePinModal() {
+    document.getElementById('pin-modal').close();
+    pendingAction = null;
+    document.body.style.overflow = '';
+}
+
+function verifyPin() {
+    if (!pendingAction) return;
+    const entered = getPinValue('vpin');
+    const r = recipes.find(x => x.id === pendingAction.id);
+    if (!r) return;
+    if (entered === r.pin) {
+        document.getElementById('pin-modal').close();
+        document.body.style.overflow = '';
+        const action = pendingAction;
+        pendingAction = null;
+        if (action.type === 'edit') openEditModal(action.id);
+        else askDeleteDirect(action.id);
+    } else {
+        document.getElementById('pinError').classList.add('show');
+        ['vpin1','vpin2','vpin3','vpin4'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('vpin1').focus();
+        // shake
+        const pg = document.querySelector('#pin-modal .pin-group');
+        pg.style.animation = 'none';
+        pg.offsetHeight; // reflow
+        pg.style.animation = 'shake 0.4s ease';
+    }
+}
+
+// ═══════════════════════════════════════════════════════
+//  DELETE CONFIRM
+// ═══════════════════════════════════════════════════════
+function closeConfirm() {
+    pendingDeleteId = null;
+    document.getElementById('confirm-overlay').classList.remove('show');
+}
+document.getElementById('confirmYesBtn').addEventListener('click', () => {
+    if (pendingDeleteId === null) return;
+    // close view modal if open
+    const vm = document.getElementById('view-modal');
+    if (vm.open) vm.close();
+    recipes = recipes.filter(r => r.id !== pendingDeleteId);
+    save(); render(); closeConfirm();
+    toast('Receita removida.');
+});
+
+// ═══════════════════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════════════════
+function toggleAdminPanel() {
+    if (isAdmin) {
+        // show logout panel
+        document.getElementById('adminLoginPanel').style.display = 'none';
+        document.getElementById('adminLogoutPanel').style.display = '';
+    } else {
+        document.getElementById('adminLoginPanel').style.display = '';
+        document.getElementById('adminLogoutPanel').style.display = 'none';
+        document.getElementById('adminError').style.display = 'none';
+        document.getElementById('adminPwd').value = '';
+    }
+    document.getElementById('admin-modal').showModal();
+    document.body.style.overflow = 'hidden';
+}
+function closeAdminModal() {
+    document.getElementById('admin-modal').close();
+    document.body.style.overflow = '';
+}
+function loginAdmin() {
+    const pwd = document.getElementById('adminPwd').value;
+    if (pwd === ADMIN_PASSWORD) {
+        isAdmin = true;
+        document.getElementById('adminBadge').classList.add('show');
+        document.getElementById('adminToggleBtn').classList.add('active');
+        closeAdminModal();
+        toast('Modo administrador ativado. 🛡️');
+    } else {
+        document.getElementById('adminError').style.display = 'block';
+        document.getElementById('adminPwd').value = '';
+        document.getElementById('adminPwd').focus();
+    }
+}
+function logoutAdmin() {
+    isAdmin = false;
+    document.getElementById('adminBadge').classList.remove('show');
+    document.getElementById('adminToggleBtn').classList.remove('active');
+    closeAdminModal();
+    toast('Saiu do modo administrador.');
+}
+
+// ═══════════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════════
+function save() { localStorage.setItem('ufv_recipes', JSON.stringify(recipes)); }
+
+let toastTimer;
+function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function getPinValue(prefix) {
+    return ['1','2','3','4'].map(n => document.getElementById(prefix+n).value).join('');
+}
+
+// PIN input: auto-advance on digit, backspace goes back
+function setupPinInputs(prefix) {
+    ['1','2','3','4'].forEach((n, i, arr) => {
+        const el = document.getElementById(prefix+n);
+        el.addEventListener('input', () => {
+            el.value = el.value.replace(/\D/g,'').slice(-1);
+            if (el.value && i < arr.length - 1) document.getElementById(prefix+arr[i+1]).focus();
+        });
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Backspace' && !el.value && i > 0) document.getElementById(prefix+arr[i-1]).focus();
+        });
+    });
+}
+setupPinInputs('pin');
+setupPinInputs('vpin');
+
+// Admin enter key
+document.getElementById('adminPwd').addEventListener('keydown', e => { if(e.key==='Enter') loginAdmin(); });
+
+// Close modals on backdrop click
+['add-modal','view-modal','pin-modal','admin-modal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+        const r = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+            e.currentTarget.close();
+            document.body.style.overflow = '';
+            if (id === 'add-modal') { document.getElementById('recipeForm').reset(); clearImage(); }
+            if (id === 'pin-modal') pendingAction = null;
+        }
+    });
+});
+
+// Shake animation
+const style = document.createElement('style');
+style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }`;
+document.head.appendChild(style);
+
+// ── INIT
+render();
+</script>
+</body>
+</html>
